@@ -62,7 +62,9 @@
                (when (string= name "content-length")
                  (setf content-length (or (parse-integer-or-nil value) 0)))))
     (when (plusp content-length)
-      (read-line stream nil nil))
+      (dotimes (index content-length)
+        (unless (read-char stream nil nil)
+          (return))))
     (list :method (first (uiop:split-string (or request-line "") :separator '(#\Space)))
           :path (request-path (or request-line "")))))
 
@@ -110,7 +112,8 @@ Pass :PORT 0 (the default) for an ephemeral port."
     (let ((actual (nth-value 1 (sb-bsd-sockets:socket-name socket))))
       (list :port actual
             :base-url (format nil "http://127.0.0.1:~a" actual)
-            :socket socket))))
+            :socket socket
+            :stopped (list nil)))))
 
 (defun server-port (server)
   (getf server :port))
@@ -119,17 +122,37 @@ Pass :PORT 0 (the default) for an ephemeral port."
   (getf server :base-url))
 
 (defun stop-server (server)
-  (let ((socket (getf server :socket)))
+  (let ((stopped (getf server :stopped))
+        (socket (getf server :socket))
+        (port (getf server :port)))
+    (when (and stopped (not (car stopped)))
+      (setf (car stopped) t)
+      ;; Wake a thread blocked in socket-accept on Linux before closing.
+      (when port
+        (ignore-errors
+          (let ((wake (make-instance (find-class 'sb-bsd-sockets:inet-socket)
+                                     :type :stream :protocol :tcp))
+                (addr (make-array 4 :element-type '(unsigned-byte 8)
+                                    :initial-contents '(127 0 0 1))))
+            (unwind-protect
+                 (sb-bsd-sockets:socket-connect wake addr port)
+              (ignore-errors (sb-bsd-sockets:socket-close wake)))))))
     (when socket
       (ignore-errors (sb-bsd-sockets:socket-close socket)))))
 
 (defun serve-forever (server &key (poll-seconds 0.02))
-  "Accept and serve requests until the listening socket is closed by
-STOP-SERVER or the process exits.  A closed socket surfaces as a socket
-error, which ends the accept loop instead of spinning."
-  (let ((socket (getf server :socket)))
+  "Accept and serve requests until STOP-SERVER is called or the listening
+socket is closed."
+  (let ((socket (getf server :socket))
+        (stopped (getf server :stopped)))
     (loop
-      (handler-case
-          (serve-one (sb-bsd-sockets:socket-accept socket))
-        (sb-bsd-sockets:socket-error () (return nil))
-        (error () (sleep poll-seconds))))))
+      until (and stopped (car stopped))
+      do (handler-case
+             (let ((client (sb-bsd-sockets:socket-accept socket)))
+               (if (and stopped (car stopped))
+                   (progn
+                     (ignore-errors (sb-bsd-sockets:socket-close client))
+                     (return nil))
+                   (serve-one client)))
+           (sb-bsd-sockets:socket-error () (return nil))
+           (error () (sleep poll-seconds))))))

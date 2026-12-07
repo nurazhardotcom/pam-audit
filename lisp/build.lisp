@@ -23,4 +23,8 @@
     (format t "BUILD: writing ~a~%" (namestring out-path))
     (finish-output)
     (setf (symbol-value (find-symbol "*STANDALONE-P*" "PAM-AUDIT.CORE")) t)
-    (sb-ext:save-lisp-and-die (namestring out-path) :toplevel entry :executable t :compression t :save-runtime-options t)))
+    (sb-ext:save-lisp-and-die (namestring out-path)
+                              :toplevel entry
+                              :executable t
+                              :compression (and (member :sb-core-compression *features*) t)
+                              :save-runtime-options t)))

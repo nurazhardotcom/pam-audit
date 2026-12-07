@@ -6,6 +6,7 @@
   :licence "MIT"
   :serial t
   :depends-on ()
+  :in-order-to ((test-op (test-op "pam-audit/tests")))
   :components ((:file "src/json")
                (:file "src/package")
                (:file "src/conditions")
@@ -37,4 +38,6 @@
                (:file "test/portable-test")
                (:file "test/integration-test")
                (:file "test/runner"))
-  :perform (test-op (o c) (uiop:symbol-call :pam-audit.tests :run)))
+  :perform (test-op (o c)
+             (unless (uiop:symbol-call :pam-audit.tests :run)
+               (error "pam-audit test suite failed"))))

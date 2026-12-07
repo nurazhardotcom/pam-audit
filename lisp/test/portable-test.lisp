@@ -18,7 +18,7 @@
   (vector
    (finding :orphaned-privileged :high
             :user "svc-orphan"
-            :evidence (make-map :owner-id nil :owner-state :missing
+            :evidence (make-map :owner-id (pam-audit.util:null-value nil) :owner-state :missing
                                 :checked-at (pam-audit.fixture:now-fixture))
             :message "privileged account 'svc-orphan' has no active human owner")
    (finding :inactive-privileged :medium
@@ -356,7 +356,7 @@
     (is (pam-audit.util:map-equal
          (finding :stale-token :medium
                   :subject "svc-dormant"
-                  :evidence (make-map :token-id "tok-nodate" :age-days nil :ttl-days 180)
+                  :evidence (make-map :token-id "tok-nodate" :age-days (pam-audit.util:null-value nil) :ttl-days 180)
                   :message "token 'tok-nodate' (owner 'svc-dormant') has no creation timestamp; age unverifiable")
          finding))
     (is-null (pam-audit.rules:stale-token

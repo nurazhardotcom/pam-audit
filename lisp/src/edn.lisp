@@ -77,7 +77,7 @@
   (with-output-to-string (out)
     (write-edn-value key out indent)
     (write-char #\Space out)
-    (write-edn-scalar value out)))
+    (write-edn-value value out (+ indent +edn-indent+))))
 
 (defun write-edn-map (map stream indent)
   (let ((entries '()))

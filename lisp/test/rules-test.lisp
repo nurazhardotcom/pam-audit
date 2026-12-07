@@ -126,7 +126,7 @@
       (is (= 6 (length findings)))
       (is (= 1 (length suspect)))
       (is (eq :stale-token (map-get (aref suspect 0) :rule)))
-      (is (null (map-get (map-get (aref suspect 0) :evidence) :age-days))))))
+      (is (eq :null (map-get (map-get (aref suspect 0) :evidence) :age-days))))))
 
 (deftest test-owner-kind-normalization
   (is (null (pam-audit.rules:orphaned-privileged

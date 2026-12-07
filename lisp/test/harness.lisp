@@ -48,7 +48,7 @@
      (incf (test-results-assertions *results*))
      (let ((expected-value ,expected)
            (actual-value ,actual))
-       (if (equal expected-value actual-value)
+       (if (pam-audit.util:map-equal expected-value actual-value)
            t
            (results-record-failure
             (or ,description (format nil "~s = ~s" ',actual ',expected))

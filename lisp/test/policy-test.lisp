@@ -59,5 +59,5 @@
     (is (equal "ciso" (map-get (aref compliant 0) :user)))
     (loop for entry across non-compliant
           do (push (map-get entry :user) bad-ids))
-    (is-equal '("admin-active" "svc-orphan" "svc-dormant" "svc-unvaulted" "analyst-nomfa")
+    (is-equal '("admin-active" "analyst-nomfa" "svc-dormant" "svc-orphan" "svc-unvaulted")
               (sort bad-ids #'string<))))

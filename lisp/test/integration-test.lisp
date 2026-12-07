@@ -83,7 +83,7 @@
     (is (= 5 (length findings)))
     (is (= 5 (map-get summary :total)))
     (is (equal "svc-orphan" (map-get (aref findings 0) :user)))
-    (is (eq :orphaned-privileged (map-get (aref findings 0) :rule)))
+    (is (equal "orphaned-privileged" (map-get (aref findings 0) :rule)))
     ;; JSON null decodes back to NIL, not to the string "null"
     (is (null (map-get (map-get (aref findings 0) :evidence) :owner-id)))
     ;; literal-false evidence stays a JSON boolean (decoded as :FALSE), not text
@@ -97,7 +97,7 @@
     (is (search ":source :mock" edn))
     (is (search ":rule :orphaned-privileged" edn))
     (is (search ":message \"privileged account 'svc-orphan' has no active human owner\"" edn))
-    (is (search "(:scanned-at 1788460800" sexp))
+    (is (search ":scanned-at 1788460800" sexp))
     (is (string= edn (pam-audit.report:report-string (fixture-report) :edn)))))
 
 (deftest test-exit-code-contract
@@ -121,5 +121,5 @@
     (let* ((text (get-output-stream-string *standard-output*))
            (parsed (pam-audit.json:parse text :keywordize t)))
       (is (= 5 (map-get (map-get parsed :summary) :total)))
-      (is (eq :mock (map-get parsed :source)))
+      (is (equal "mock" (map-get parsed :source)))
       (is (= 1788460800 (map-get parsed :scanned-at))))))
